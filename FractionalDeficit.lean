@@ -1,0 +1,34 @@
+import FractionalDeficit.Attainment
+import FractionalDeficit.Conjugation
+import FractionalDeficit.FiniteCore
+
+#print axioms FractionalDeficit.deficit_bound
+#print axioms FractionalDeficit.simpleGraph_deficit_bound
+#print axioms FractionalDeficit.assignment_weight_bound
+#print axioms FractionalDeficit.constant_attained
+#print axioms FractionalDeficit.equality_classification
+#print axioms FractionalDeficit.simpleGraph_equality_classification
+#print axioms FractionalDeficit.oppositeParity_iff
+#print axioms FractionalDeficit.oppositeParity_deficit
+#print axioms FractionalDeficit.oppositeParity_feasible
+#print axioms FractionalDeficit.oppositeParity_nonisomorphic
+#print axioms FractionalDeficit.oppositeParity_of_threePairAverage
+#print axioms FractionalDeficit.extremizer_mixed_core
+#print axioms FractionalDeficit.mixedRestriction_feasible
+#print axioms FractionalDeficit.mixedRestriction_deficit
+#print axioms FractionalDeficit.supported_mixed_extension
+#print axioms FractionalDeficit.support_class_counts
+#print axioms FractionalDeficit.support_class_extension
+#print axioms FractionalDeficit.supported_assignment_at_saturation
+#print axioms FractionalDeficit.partial_isometry_of_rank_le_squareSum
+#print axioms FractionalDeficit.rank_le_of_distinct_spectra
+#print axioms FractionalDeficit.extremizer_uniform_of_distinct_cube_traces
+#print axioms FractionalDeficit.supportSizes_of_uniform_deficit_three
+#print axioms FractionalDeficit.oppositeParity_of_uniform_pair_sizes
+#print axioms FractionalDeficit.mixedRestriction_cube_trace_sub
+#print axioms FractionalDeficit.FiniteCore.small_core_triangle_rigidity
+#print axioms FractionalDeficit.permutation_conjugation_iff
+#print axioms FractionalDeficit.Local.checks5
+#print axioms FractionalDeficit.Local.checks6
+#print axioms FractionalDeficit.Local.coverage5
+#print axioms FractionalDeficit.Local.coverage6

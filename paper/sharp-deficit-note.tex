@@ -1,0 +1,561 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{The sharp deficit of fractional graph isomorphisms}
+\author{Daniel Guo}
+\date{DRAFT, \today}
+
+\begin{document}
+
+\begin{abstract}
+Let $A$ and $B$ be adjacency matrices of simple graphs on $n$ vertices and let $X$ be a
+doubly stochastic matrix with $AX=XB$. We show that if the graphs are not isomorphic,
+then $\ip{P}{X}\le n-3$ for every permutation matrix $P$, and consequently
+$\|X\|_F^2\le n-3$. The constant is attained by the six-cycle and two disjoint
+triangles. We determine all equality cases of the Frobenius bound: up to relabeling,
+$X$ is the identity on a common part together with three blocks $\tfrac12 J_2$, the
+three pairs are joined by perfect matchings, and the compositions of the matchings
+around the triangle of pairs have opposite parities in the two graphs. In particular no
+cospectral nonisomorphic pair attains equality. All results have been formalized and
+checked in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ and $H$ be simple graphs on a common vertex set $V$ with $|V|=n$, and let $A,B$
+be their adjacency matrices. A \emph{fractional isomorphism} is a doubly stochastic matrix
+$X$ with $AX=XB$. The permutation matrices among them are exactly the isomorphisms.
+Fractional isomorphism is decidable by linear programming, and by results of Tinhofer
+\cite{Tinhofer} and Ramana, Scheinerman and Ullman \cite{RSU} it is equivalent to
+indistinguishability by colour refinement and to the existence of a common equitable
+partition. Nonisomorphic graphs are often fractionally isomorphic; every two $r$-regular
+graphs on $n$ vertices are.
+
+Since $\|X\|_F^2\le n$ for doubly stochastic $X$, with equality exactly at permutation
+matrices, the quantity
+\[
+  D(X)=n-\|X\|_F^2
+\]
+measures how far a fractional isomorphism is from being integral. Klus and Gel{\ss} \cite[Lemma~4.15]{KlusGelss} use exactly this
+objective in a continuous approach to graph isomorphism: they minimize $-\|X\|_F^2$ over
+doubly stochastic $X$ with $XA=BX$, observing that $1\le\|X\|_F^2\le n$ with equality on
+the right exactly at permutation matrices. No quantitative gap for nonisomorphic graphs
+is given there. We ask how close a fractional isomorphism
+between nonisomorphic graphs can come to integrality.
+
+\begin{theorem}\label{thm:main}
+If $G$ and $H$ are not isomorphic and $X$ is a fractional isomorphism, then
+\[
+  n-\ip{P}{X}\ge 3 \quad\text{for every permutation matrix } P,
+  \qquad\text{and hence}\qquad D(X)\ge 3 .
+\]
+Equality $D(X)=3$ is attained for every $n\ge 6$.
+\end{theorem}
+
+The second inequality follows from the first by the Birkhoff--von Neumann theorem
+(Lemma~\ref{lem:birkhoff}). To state the equality cases, we describe a family of pairs.
+
+\begin{definition}\label{def:config}
+Let $S$ be a finite set and $Q=\{1,2,3\}\times\{0,1\}$; write $P_k=\{(k,0),(k,1)\}$.
+Fix a graph $R$ on $S$, a relation $\alpha\subseteq S\times\{1,2,3\}$ and
+$\varepsilon\in\{0,1\}^3$. For $\sigma=(\sigma_{12},\sigma_{13},\sigma_{23})\in\{0,1\}^3$
+let $\Gamma_\sigma$ be the graph on $S\sqcup Q$ in which
+\begin{itemize}
+  \item two vertices of $S$ are adjacent if and only if they are adjacent in $R$;
+  \item $s\in S$ is adjacent to both vertices of $P_k$ if $(s,k)\in\alpha$, and to neither otherwise;
+  \item the two vertices of $P_k$ are adjacent if and only if $\varepsilon_k=1$;
+  \item for $k<l$, $(k,a)$ is adjacent to $(l,b)$ if and only if $b=a\oplus\sigma_{kl}$.
+\end{itemize}
+Let $M$ be the matrix on $S\sqcup Q$ equal to the identity on $S$, to $\tfrac12J_2$ on
+each $P_k\times P_k$, and zero elsewhere. A triple $(A,B,X)$ is an
+\emph{opposite-parity configuration} if there are bijections $a,b\colon V\to S\sqcup Q$
+and $\sigma,\tau$ with $\sigma_{12}\oplus\sigma_{13}\oplus\sigma_{23}\ne
+\tau_{12}\oplus\tau_{13}\oplus\tau_{23}$ such that $A$ is the adjacency matrix of
+$\Gamma_\sigma$ pulled back along $a$, $B$ that of $\Gamma_\tau$ pulled back along $b$,
+and $X_{ij}=M_{a(i)b(j)}$.
+\end{definition}
+
+The case $S=\emptyset$, $\varepsilon=0$ is the six-cycle against two triangles.
+
+\begin{theorem}\label{thm:equality}
+Let $A,B$ be adjacency matrices of simple graphs on $V$ and $X$ a doubly stochastic
+matrix. Then $(A,B,X)$ is an opposite-parity configuration if and only if the graphs are
+nonisomorphic, $AX=XB$ and $D(X)=3$.
+\end{theorem}
+
+In an opposite-parity configuration the two graphs have different numbers of triangles
+(Lemma~\ref{lem:parity}), so they are not cospectral.
+
+\begin{remark}[What is easy and what is not]
+If $A$ and $B$ are not cospectral, Theorem~\ref{thm:main} has a three-line proof
+(Lemma~\ref{lem:noncospectral}): the intertwining relation forces $\rank X\le n-3$. The
+content of the theorem therefore lies in pairs that are simultaneously cospectral and
+fractionally isomorphic. For these we use a local analysis of the graph of
+disagreements under an optimal alignment, together with explicit dual certificates.
+\end{remark}
+
+\begin{remark}[No algorithmic consequence]
+The proof is constructive: from a fractional isomorphism with $D(X)<3$ one obtains an
+isomorphism in $O(n^3)$ arithmetic operations. This has no consequence for the
+complexity of graph isomorphism, because no efficient method is known to produce a
+fractional isomorphism with $D(X)<3$ when one exists. Maximizing $\|X\|_F^2$ over
+fractional isomorphisms is the maximization of a convex function over a polytope, and
+by Theorem~\ref{thm:main} even an additive approximation within $3$ decides isomorphism.
+\end{remark}
+
+\begin{remark}[Formal verification]
+Theorems~\ref{thm:main} and~\ref{thm:equality} have been formalized in Lean~4 with
+Mathlib; see Section~\ref{sec:lean}. The formal proof of the lower bound uses a
+different finite argument (470 integer certificates for local linear programs) from
+the analytical proof given here.
+\end{remark}
+
+\section{Preliminaries}
+
+Throughout, $X$ is doubly stochastic and $AX=XB$. Since $A,B$ are symmetric, also
+$X^TA=BX^T$. Write $J$ for the all-ones matrix and $\ip{Y}{Z}=\tr(Y^TZ)$.
+
+\begin{lemma}\label{lem:birkhoff}
+$\|X\|_F^2\le\max_P\ip{P}{X}$, the maximum taken over permutation matrices.
+\end{lemma}
+\begin{proof}
+Write $X=\sum_P w_PP$ with $w\ge0$, $\sum w_P=1$. Then
+$\|X\|_F^2=\sum_Pw_P\ip{P}{X}\le\max_P\ip PX$.
+\end{proof}
+
+\begin{lemma}\label{lem:degrees}
+Let $f$ be a vector with $Xf=X^Tf=f$, and put $a=Af$, $b=Bf$. Then
+$\sum_{ij}X_{ij}(a_i-b_j)^2=0$. In particular $X_{ij}>0$ implies $\deg_A i=\deg_B j$.
+\end{lemma}
+\begin{proof}
+$a=AXf=XBf=Xb$ and $b=BX^Tf=X^Ta$. Hence $\|a\|^2=\ip{a}{Xb}=\ip{X^Ta}{b}=\|b\|^2$ and
+$\sum X_{ij}(a_i-b_j)^2=\|a\|^2-2\ip{a}{Xb}+\|b\|^2=0$. Take $f=\ones$.
+\end{proof}
+
+\subsection*{Alignment}
+Among permutations of maximum weight $\ip PX$, one can be chosen that matches equal
+degrees: the entries used by any optimum that are positive already match equal degrees
+by Lemma~\ref{lem:degrees}, the degree classes on the two sides have equal sizes, and
+the remaining entries can be completed within each degree class without decreasing the
+weight. Relabel the vertices of $H$ (and the columns of $X$) so that this permutation is
+the identity. Then $A$ and $B$ have the same degree at every vertex. Put
+\[
+  e_i=1-X_{ii}=\sum_{j\ne i}X_{ij}=\sum_{j\ne i}X_{ji},\qquad T=\sum_ie_i .
+\]
+By optimality, $n-\ip PX\ge T$ for all $P$, with equality for $P=I$. By
+Lemma~\ref{lem:birkhoff}, $T\le D(X)$. Optimality against transpositions gives
+\begin{equation}\label{eq:transposition}
+  X_{ij}+X_{ji}\le X_{ii}+X_{jj}\qquad(i\ne j).
+\end{equation}
+So it suffices to prove $T\ge3$ for nonisomorphic graphs.
+
+\section{Noncospectral pairs}
+
+\begin{lemma}\label{lem:noncospectral}
+If $A$ and $B$ are not cospectral, then $\ip PX\le n-3$ for every permutation matrix
+$P$, and $\|X\|_F^2\le n-3$.
+\end{lemma}
+\begin{proof}
+If $Bv=\mu v$ then $A(Xv)=\mu Xv$, so $X$ maps the $\mu$-eigenspace of $B$ into the
+$\mu$-eigenspace of $A$. Hence $\rank X\le\sum_\mu\min(m_A(\mu),m_B(\mu))=n-k$, where $k$
+is the size of each of the two multisets that remain after cancelling common eigenvalues
+with multiplicity. These multisets are disjoint and have equal sums, since
+$\tr A=\tr B=0$, and equal sums of squares, since $\tr A^2$ and $\tr B^2$ are twice the
+numbers of edges, which agree by Lemma~\ref{lem:degrees}. A multiset of at most two
+reals is determined by its size, sum and sum of squares, so $k\ge3$. Finally
+$\|X\|_2^2\le\|X\|_1\|X\|_\infty=1$, so all singular values $\sigma_i$ of $X$ lie in
+$[0,1]$. Hence $\|X\|_F^2=\sum\sigma_i^2\le n-3$ and, by von Neumann's trace inequality,
+$\ip PX\le\sum\sigma_i\le n-3$.
+\end{proof}
+
+\section{The disagreement graph}
+
+After alignment, call an edge of $A$ that is not an edge of $B$ \emph{red} and an edge of
+$B$ that is not an edge of $A$ \emph{blue}. Since $A$ and $B$ have the same degree at
+every vertex, every vertex has equal red and blue degrees. A vertex is \emph{active} if
+it meets a disagreement; every active vertex has disagreement degree at least two.
+
+\begin{lemma}\label{lem:edge}
+For every disagreement $ij$, $e_i+e_j\ge1$.
+\end{lemma}
+\begin{proof}
+For a red edge, $(AX)_{ij}\ge A_{ij}X_{jj}=X_{jj}$ and, since $B_{ij}=0$,
+$(XB)_{ij}=\sum_{k\ne i}X_{ik}B_{kj}\le e_i$. Hence $1-e_j\le e_i$. Blue edges are
+symmetric.
+\end{proof}
+
+\begin{lemma}\label{lem:cover}
+If $T<3$, there are weights $c_i\in\{0,\frac12,1\}$ with $c_i+c_j\ge1$ on every
+disagreement and $\sum c_i\le\frac52$.
+\end{lemma}
+\begin{proof}
+For $s\in(0,\frac12)$ set $c_i=0$ if $e_i<s$, $c_i=1$ if $e_i>1-s$, and $c_i=\frac12$
+otherwise. By Lemma~\ref{lem:edge} this is a cover for every $s$. For $s$ uniform in
+$(0,\frac12)$, the expectation of $c_i$ is $e_i$. So some $s$ gives $\sum c_i<3$, and the
+sum is a half-integer.
+\end{proof}
+
+\begin{lemma}\label{lem:structure}
+If the aligned graphs differ and $T<3$, the disagreement graph is one of:
+\begin{enumerate}
+  \item an alternating four-cycle (the \emph{square});
+  \item two triangles sharing a vertex, the two edges opposite the shared vertex having
+  opposite colours (the \emph{bowtie});
+  \item $K_5$ with a red and a blue pentagon;
+  \item $K_{2,2h}$ with $h\ge2$, in which every non-centre vertex meets the two centres in
+  opposite colours, and the two colour patterns occur $h$ times each.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Take $c$ from Lemma~\ref{lem:cover}. A zero-weight active vertex has at least two
+neighbours, all of weight one. If at most one vertex has weight one, then no zero-weight
+vertex is active and there are at most five active vertices. If two vertices have weight
+one (the centres), at most one other vertex has weight $\frac12$, so the other active
+vertices form an independent set adjacent only to the centres, each meeting both centres
+in opposite colours. Summing red minus blue degree over the two centres, the non-centre
+vertices contribute zero, so an edge between the centres, which would contribute $\pm2$,
+is impossible. Balance at one centre then forces the two patterns to occur equally
+often. This gives $K_{2,2h}$; the case $h=1$ is the square.
+
+A balanced disagreement graph has even degrees and, the total numbers of red and blue
+edges being equal, an even number of edges. On three vertices it would be a triangle
+with properly two-coloured edges, which is impossible. On four vertices every degree is
+two, giving the square. On five vertices the degrees are two or four, and the number of
+edges is $5+d_4$, where $d_4$ counts degree-four vertices, so $d_4$ is odd. If $d_4=3$,
+each degree-two vertex would be adjacent to the three others, which is impossible. If
+$d_4=1$ we get the bowtie, and the colour condition follows from balance at the leaves
+and at the centre. If $d_4=5$ we get $K_5$, and each colour class is $2$-regular on five
+vertices, hence a pentagon.
+\end{proof}
+
+\section{A dual inequality}
+
+\begin{lemma}\label{lem:dual}
+Let $W$ be a real matrix, $\lambda\ge0$, $p\ne r$, and
+$S=\lambda(\mathbf e_p-\mathbf e_r)(\mathbf e_p-\mathbf e_r)^T$, $H=AW-WB-S$. Suppose
+$H_{ii}\le u_i+v_i$ for all $i$ and $u_i+v_j-H_{ij}\le q$ for all $i\ne j$. Then
+\[
+  \ip{W}{A-B}-2\lambda\;\le\;\ip{H}{I-X}\;\le\;qT .
+\]
+\end{lemma}
+\begin{proof}
+Since $A,B$ are symmetric, $\tr H=\ip{W}{A-B}-2\lambda$. Moreover
+$\ip{AW-WB}{X}=\tr(W^T(AX-XB))=0$, and
+$\ip SX=\lambda(X_{pp}+X_{rr}-X_{pr}-X_{rp})\ge0$ by~\eqref{eq:transposition}. Hence
+$\ip HX\le0$, which gives the first inequality. For the second,
+\[
+  \ip{H}{I-X}=\sum_iH_{ii}e_i-\sum_{i\ne j}H_{ij}X_{ij}
+  \le\sum_{i\ne j}X_{ij}(u_i+v_j-H_{ij})\le qT,
+\]
+using $e_i=\sum_{j\ne i}X_{ij}=\sum_{j\ne i}X_{ji}$ and $X\ge0$.
+\end{proof}
+
+We apply the lemma with $W$ supported on a small vertex set $U$ and $u,v$ zero outside
+$U$. Then for $i,j\in U$ the entry $H_{ij}$ involves only $A[U]$ and $B[U]$; for
+$i,j\notin U$, $H_{ij}=0$; and for $i\in U$, $j\notin U$ (respectively $i\notin U$,
+$j\in U$) the cost is at most $u_i+\sum_k(W_{ik})_+$ (respectively
+$v_j+\sum_k(-W_{kj})_+$), whatever the edges between $U$ and its complement. All
+estimates below are therefore independent of the rest of the graph.
+
+\subsection{Two centres}
+Let $p,r$ be the centres of a $K_{2,2h}$ structure, $h\ge2$, and choose four
+non-centres, two of each colour pattern. Let $x=(1,-1)$ on the centres and
+$y=(1,1,-1,-1)$ on the chosen leaves, both zero elsewhere, with signs chosen so that
+$W=xy^T+yx^T$ agrees with $A-B$ on the centre--leaf rectangle. Then $\ip{W}{A-B}=16$.
+For $H=AW-WB$, the diagonal is $4$ at the centres, $2$ at the chosen leaves and $0$
+elsewhere; $H_{pr}=H_{rp}=-4$; and every other off-diagonal entry is at least $-2$,
+including the entries involving omitted vertices. These assertions hold for each of the
+$2^7$ possible common edge sets among the six chosen vertices. With $c,l,t$ the sums
+of $e_i$ over centres, chosen leaves and the remaining vertices, the first inequality
+of Lemma~\ref{lem:dual} with $S=0$ and then~\eqref{eq:transposition} give
+\begin{equation}\label{eq:centres}
+  16\le 4c+2l+2T+2(X_{pr}+X_{rp})\le 4c+2l+2T+2(2-c)=4+4T-2t .
+\end{equation}
+Hence $T\ge3$, with equality only if $t=0$.
+
+\subsection{Pentagons}
+Let $W=A-B$ on the five active vertices. There $A$ and $B$ are complementary pentagons,
+which commute, and $AW-WB=(A-B)^2=5I-J$. With $u=v=2$ on the core we get cost $5$
+between core vertices and at most $4$ across, while $\ip W{A-B}=20$. Hence $T\ge4$.
+
+\subsection{Bowtie and square: certificates}
+Write $(ij)$ for the matrix unit $E_{ij}$. For the bowtie, label the shared vertex $0$,
+red edges $01,02,34$ and blue edges $03,04,12$. The free data is the common
+$2\times2$ block between $\{1,2\}$ and $\{3,4\}$. The relabelings $1\leftrightarrow2$ and
+$3\leftrightarrow4$, the relabeling $1\leftrightarrow3,\,2\leftrightarrow4$ followed by
+exchanging $G$ and $H$ (which replaces $X$ by $X^T$), and complementing both graphs
+followed by exchanging them (complementation preserves $AX=XB$ because $JX=XJ=J$) all
+preserve the hypotheses, $T$ and the colouring. They let us assume that the block is
+either zero in row~$1$ or the perfect matching $13,24$.
+
+For the square, label the red edges $02,13$ and the blue edges $03,12$; the opposite
+pairs are $\{0,1\}$ and $\{2,3\}$. If no exterior vertex distinguishes a pair,
+transposing that pair is an isomorphism. A vertex distinguishing both pairs sees exactly
+a red or a blue edge on the square, and each such vertex changes the triangle count by
+$+1$ or $-1$; all other triangles are common. Hence, \emph{if $A$ and $B$ are cospectral}
+and so have equally many triangles, the two kinds of double witness are equally
+numerous. Choosing witnesses and normalizing with the colour-preserving relabelings
+$0\leftrightarrow1,2\leftrightarrow3$ and $0\leftrightarrow2,1\leftrightarrow3$, the
+colour-reversing $2\leftrightarrow3$ followed by exchange, and complementation followed
+by exchange, the neighbourhoods of the two selected witnesses $4,5$ on the square are
+\[
+  (\{0\},\{2\}),\qquad(\{0\},\{0,1,3\}),\qquad(\{0,2\},\{0,3\}).
+\]
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{3.2cm}p{6.2cm}lll@{}}
+\toprule
+Case & $W$ & $u$ & $v$ & $\lambda;\ q$\\
+\midrule
+Bowtie, $13=14=0$ & $2(01)+3(02)+2(11)-4(12)-3(30)+2(34)+2(41)+(43)$ & $(-1,2,2,2,0)$ & $(0,4,0,2,2)$ & $1$ on $02$; $4$\\
+Bowtie, matching & $\tfrac14(A-B)$ on the core & $(\tfrac12,\tfrac14,\tfrac14,\tfrac14,\tfrac14)$ & $=u$ & $0$; $1$\\
+Square, $(\{0\},\{2\})$ & $2(02)+(04)-(12)+(13)-(14)+(20)+(25)-(30)+(31)-(35)-(40)-(52)$ & $(-1,1,0,1,1,1)$ & $(0,1,0,1,1,1)$ & $0$; $2$\\
+Square, $(\{0\},\{0,1,3\})$ & $3(02)+2(04)+(13)-(21)-2(25)-(30)+(31)-(40)+(52)$ & $(-3,0,2,0,1,0)$ & $(0,1,2,2,2,0)$ & $0$; $2$\\
+Square, $(\{0,2\},\{0,3\})$ & $2(02)-(03)+(04)-(12)+(13)-(25)-(30)+(31)-(34)+(35)+(41)-(50)$ & $(-1,0,1,0,0,1)$ & $(0,2,1,1,1,1)$ & $0$; $2$\\
+\bottomrule
+\end{tabular}
+\caption{Certificates for Lemma~\ref{lem:dual}. Free common edges: $23,24$ in the
+first row, none in the second, and $01,23,45$ in the square rows. The numerators
+$\ip W{A-B}-2\lambda$ are $13,3,7,7,7$, giving $T\ge\frac{13}4,\,3,\,\frac72,\,\frac72,\,\frac72$.}
+\label{tab:cert}
+\end{table}
+
+\begin{lemma}\label{lem:certificates}
+For every binary value of the free common edges, the data of Table~\ref{tab:cert}
+satisfy the hypotheses of Lemma~\ref{lem:dual}, including the bounds for transfers
+between the core and the exterior.
+\end{lemma}
+\begin{proof}
+Let $C=A[U]$ and $E=B[U]$ with every free common edge set to zero, and for a free edge
+$ab$ let $F=(ab)+(ba)$. Setting that edge to one adds $F$ to both $C$ and $E$ and changes
+$H[U]$ by $FW-WF$. Hence, entrywise for every binary value of the free edges,
+\[
+  H[U]\;\ge\;M:=CW-WE-S+\sum_F(FW-WF)_-,
+\]
+where $Z_-=\min(Z,0)$ entrywise. In every row of Table~\ref{tab:cert}, $W$ vanishes at
+both positions $ab$ and $ba$ of each free edge, so $FW-WF$ has zero diagonal and
+$H_{ii}=M_{ii}$. It therefore suffices that the matrix $K_{ij}=u_i+v_j-M_{ij}$ has zero
+diagonal and off-diagonal entries at most $q$. In the order of
+Table~\ref{tab:cert}, omitting the matching bowtie, whose $W$ has no free edges and is
+treated below, these matrices are
+\[
+\begin{pmatrix}
+0 & 4 & 4 & 4 & 4 \\
+2 & 0 & 1 & 4 & 4 \\
+4 & 4 & 0 & 4 & 4 \\
+4 & 4 & 4 & 0 & 1 \\
+4 & 4 & 3 & 2 & 0
+\end{pmatrix},\quad
+\begin{pmatrix}
+0 & 2 & 0 & 2 & 1 & 2 \\
+2 & 0 & 2 & 2 & 2 & 2 \\
+1 & 2 & 0 & 2 & 2 & 2 \\
+2 & 2 & 2 & 0 & 2 & 2 \\
+1 & 2 & 0 & 1 & 0 & 2 \\
+1 & 1 & 1 & 2 & 2 & 0
+\end{pmatrix},
+\]
+\[
+\begin{pmatrix}
+0 & 2 & -2 & 2 & -1 & 1 \\
+2 & 0 & 2 & 2 & 2 & 1 \\
+1 & 1 & 0 & 2 & 2 & 1 \\
+1 & 2 & 2 & 0 & 1 & 2 \\
+1 & 2 & 0 & 2 & 0 & 0 \\
+2 & 1 & -1 & 2 & 0 & 0
+\end{pmatrix},\quad
+\begin{pmatrix}
+0 & 2 & 2 & 2 & 2 & 1 \\
+2 & 0 & 2 & 2 & 1 & 1 \\
+1 & 2 & 0 & 2 & 2 & 2 \\
+2 & 2 & 2 & 0 & 1 & 1 \\
+2 & 2 & 0 & 2 & 0 & 2 \\
+2 & 2 & 0 & 2 & 1 & 0
+\end{pmatrix}.
+\]
+For the matching bowtie, with the common edges $13,24$ and $W=\frac14(A-B)$ on the core,
+direct multiplication gives
+\[
+K=\begin{pmatrix}
+0&1&1&1&1\\1&0&\frac14&1&\frac12\\1&\frac14&0&\frac12&1\\
+1&1&\frac12&0&\frac14\\1&\frac12&1&\frac14&0
+\end{pmatrix}.
+\]
+For transfers between the core and the exterior, the bounds
+$u_i+\sum_j(W_{ij})_+$ and $v_j+\sum_i(-W_{ij})_+$ are at most $q$ for every core
+vertex, in each row of Table~\ref{tab:cert}. The numerators
+$\ip W{A-B}-2\lambda$ follow by summing $W$ against the prescribed colours.
+\end{proof}
+
+In the bowtie matching case, transfers to or from an exterior vertex cost at most $1$
+at the centre and at most $\frac12$ at a leaf, and transfers between exterior vertices
+cost $0$.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Suppose $G\not\cong H$. If $A,B$ are not cospectral, use
+Lemma~\ref{lem:noncospectral}. Otherwise suppose $T<3$. The aligned graphs differ, so
+Lemma~\ref{lem:structure} applies, and the estimates of the previous section give
+$T\ge3$ in each case, a contradiction. Hence $n-\ip PX\ge T\ge3$ for all $P$, and
+$D(X)\ge T\ge3$.
+
+For attainment, index $C_6$ cyclically by $0,\dots,5$, let $2K_3$ have triangles
+$\{0,1,2\}$ and $\{3,4,5\}$, and set $X_{ij}=\frac12$ when $i\equiv j\pmod 3$. Each
+vertex has one neighbour in each other residue class in both graphs, so $AX=XB$, and
+$D(X)=6-12\cdot\frac14=3$. Adding common isolated vertices with identity entries gives
+every $n\ge6$.
+
+\section{Equality}
+
+Assume $G\not\cong H$, $AX=XB$ and $D(X)=3$.
+
+\begin{lemma}
+Every permutation $P$ with $X_{i,P(i)}>0$ for all $i$ satisfies $\ip PX=n-3$.
+\end{lemma}
+\begin{proof}
+For small $\varepsilon>0$, $(X-\varepsilon P)/(1-\varepsilon)$ is doubly stochastic, so
+$X$ has a Birkhoff decomposition giving $P$ positive weight. In
+$\|X\|_F^2=\sum w_Q\ip QX$ every term is at most $n-3$ by Theorem~\ref{thm:main} and the
+average is $n-3$, so every $Q$ of positive weight has $\ip QX=n-3$.
+\end{proof}
+
+Align along such a supported permutation. It matches equal degrees by
+Lemma~\ref{lem:degrees} and is optimal, so the alignment of Section~2 applies with
+$T=3$ and $X_{ii}>0$ for all $i$. Call $i$ \emph{mixed} if $e_i>0$ and \emph{pure}
+otherwise, and let $m$ be the number of mixed vertices.
+
+\begin{lemma}\label{lem:six}
+If $A$ and $B$ are cospectral, then $m\le6$.
+\end{lemma}
+\begin{proof}
+Suppose $m>6$. For small $s$ the rounding of Lemma~\ref{lem:cover} has weight
+$m/2>3$, while the average over $s$ is $T=3$, so some $s$ gives weight at most
+$\frac52$, and Lemma~\ref{lem:structure} applies. The square, pentagon and constant-row
+bowtie give $T>3$. In the two-centre case, equality in~\eqref{eq:centres} forces $t=0$,
+so $m\le6$. In the matching bowtie, equality in Lemma~\ref{lem:dual} forces every
+exterior vertex $r$ with $e_r>0$ to exchange mass only with the centre $0$, so
+$X_{0r}=X_{r0}=e_r$. The transposition $(0\,r)$ is then supported, hence optimal,
+which gives $3e_r=1+X_{00}>1$. Half the three edge inequalities of
+Lemma~\ref{lem:edge} on the triangle $012$ plus the one on $34$ show that the core
+carries at least $\frac52$ of $T$. So the exterior carries at most $\frac12$ and has at
+most one mixed vertex, and $m\le6$.
+\end{proof}
+
+\subsection*{Support classes}
+Let the classes be the connected components of the bipartite support graph of $X$;
+since $X_{ii}>0$, each class $C$ is the same set on both sides, and $X$ is block
+diagonal. For the indicator $f$ of a class, $Xf=X^Tf=f$, and Lemma~\ref{lem:degrees}
+together with connectivity shows that $Af$ and $Bf$ are constant and equal on each
+class. Thus the classes form a common equitable partition with equal parameters: each
+class induces a regular graph, each pair of classes a biregular graph, all with the
+same degrees in $G$ and $H$; and each pure vertex, being a singleton class, is joined
+to all or none of each class, identically in both graphs. In particular two graphs that
+agree on the pure vertices and admit a class-preserving isomorphism of the mixed parts
+are isomorphic.
+
+\begin{lemma}\label{lem:core}
+Suppose the nonsingleton classes cover at most six vertices. If the induced graphs on
+the mixed vertices have equally many triangles, there is a class-preserving isomorphism
+between them. If the class sizes are $(4)$ or $(3,2)$, this holds without the triangle
+hypothesis.
+\end{lemma}
+\begin{proof}
+A regular graph on at most five vertices is determined by its order and degree. On six
+vertices the only ambiguity is $C_6$ against $2K_3$, or their complements, separated by
+the triangle count. For two classes of sizes $2+2$, $2+3$ or $3+3$ the cross graph is
+empty, complete, a perfect matching or its bipartite complement, and every permutation
+within a class preserves the internal graphs, so any two choices with equal parameters
+are equivalent. For $2+4$ the only nontrivial cross graph splits the four vertices into
+halves joined to the two vertices of the other class; a nontrivial regular graph on the
+four vertices is a perfect matching or its complement, and a matching within the halves
+and a matching across them differ by two in the number of triangles with two vertices
+in the larger class. For $2+2+2$ each cross graph is empty, complete or a matching.
+Swapping the two vertices of a pair reverses all matchings at that pair, so only the
+parity of the composition around the three pairs is invariant when all three cross
+graphs are matchings, and otherwise everything can be normalized. The two parities give
+two and zero triangles meeting all three classes, and all other triangles agree.
+\end{proof}
+
+Triangles meeting a pure vertex are counted identically in the two graphs by the
+equitable parameters. So if $A,B$ are cospectral, Lemmas~\ref{lem:six} and~\ref{lem:core}
+produce an isomorphism, a contradiction. Hence \emph{every extremal pair is
+noncospectral.}
+
+\subsection*{The form of $X$}
+By Lemma~\ref{lem:noncospectral}, $\rank X\le n-3$, all singular values lie in $[0,1]$,
+and $\|X\|_F^2=n-3$. So exactly $n-3$ singular values equal $1$ and the rest vanish, and
+$XX^TX=X$. On a class $C$ of size $k$, $XX^T$ is a symmetric, irreducible, doubly
+stochastic projection; by Perron--Frobenius its eigenvalue $1$ is simple, so it equals
+$J_k/k$. Then $X_C=X_CX_C^TX_C=\tfrac1kJ_kX_C=\tfrac1kJ_k$. A block $\tfrac1kJ_k$
+contributes $k-1$ to $D$, so the nonsingleton class sizes are $(4)$, $(3,2)$ or
+$(2,2,2)$. The first two give an isomorphism by Lemma~\ref{lem:core}. In the third,
+Lemma~\ref{lem:core} shows that all three cross graphs are matchings with compositions
+of opposite parity, which is Definition~\ref{def:config}.
+
+\begin{lemma}\label{lem:parity}
+In an opposite-parity configuration, $AX=XB$, $D(X)=3$, and the two graphs have
+different numbers of triangles; in particular they are not isomorphic.
+\end{lemma}
+\begin{proof}
+Both graphs have the partition into $S$-singletons and $P_1,P_2,P_3$ as a common
+equitable partition with equal parameters, which gives $AX=XB$ for the averaging matrix
+$X$. Three blocks $\frac12J_2$ give $D=3$. Triangles meeting all three pairs number $2$
+or $0$ according to the parity, and all other triangles agree.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:equality}.
+
+\section{Formal verification}\label{sec:lean}
+
+All results are formalized in Lean~4 (v4.19.0) with Mathlib (commit
+\texttt{c44e0c8e}). The main declarations are \texttt{assignment\_weight\_bound},
+\texttt{deficit\_bound}, \texttt{constant\_attained}, \texttt{equality\_classification}
+and \texttt{oppositeParity\_iff}, with simple-graph versions. A clean build reports that
+each depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. No \texttt{sorry}, custom axiom or native computation is used.
+The finite case data, 470 integer certificates and a catalogue of six-vertex equitable
+cores, are checked by the kernel with \texttt{decide}, and their coverage is a proved
+theorem. The formal lower bound uses the certificates rather than the argument of
+Sections~3--6; the formal equality proof follows Section~7. Repository:
+[\emph{URL and release tag}].
+
+\section*{Acknowledgements and use of AI}
+[\emph{Draft; edit to reflect exactly what was done.}] The results, the proofs and the
+Lean formalization were produced with substantial assistance from AI systems (GPT-6.2
+Astra for the mathematics, GPT-6.1 Sol for the formalization, Claude for an independent
+audit) under the author's direction. The author has checked the arguments and is
+responsible for the content. The Lean formalization is the primary evidence of
+correctness.
+
+\begin{thebibliography}{9}
+\bibitem{RSU} M.~V. Ramana, E.~R. Scheinerman, D.~Ullman, Fractional isomorphism of
+graphs, \emph{Discrete Math.} 132 (1994) 247--265.
+\bibitem{Tinhofer} G.~Tinhofer, Graph isomorphism and theorems of Birkhoff type,
+\emph{Computing} 36 (1986) 285--300.
+\bibitem{KlusGelss} S.~Klus, P.~Gel{\ss}, Continuous optimization methods for the graph
+isomorphism problem, \emph{Inf. Inference} 14(2) (2025), iaaf011; arXiv:2311.16912.
+\bibitem{ScheinermanUllman} E.~R. Scheinerman, D.~H. Ullman, \emph{Fractional Graph
+Theory}, Wiley, 1997.
+\end{thebibliography}
+
+\end{document}
